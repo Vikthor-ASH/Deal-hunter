@@ -1,0 +1,27 @@
+name: Verifică modelele Claude
+
+on:
+  schedule:
+    - cron: "23 7 * * 1"   # în fiecare luni
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - id: chk
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python agent/check_models.py >> "$GITHUB_OUTPUT"
+      - if: steps.chk.outputs.notice != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Modele Claude: actualizare posibilă" --body "${{ steps.chk.outputs.notice }}"

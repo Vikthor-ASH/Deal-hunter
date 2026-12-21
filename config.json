@@ -1,0 +1,16 @@
+{
+  "model": "claude-sonnet-5-5",
+  "fallback_models": ["claude-opus-5-5", "claude-haiku-5-5"],
+  "max_tokens": 32000,
+  "web_search_tool": "web_search_20250305",
+  "max_searches": 40,
+  "home_city": "Cluj-Napoca",
+  "home_airport": "CLJ",
+  "travellers": "2 adulți, cameră comună",
+  "horizon_months": 6,
+  "targets_eur_pp": { "city break": 150, "soare": 400, "exotic": 800 },
+  "offers_min": 8,
+  "offers_max": 12,
+  "exclude": ["Revelion în Istanbul"],
+  "holidays": ["Crăciun", "1 ianuarie", "24 ianuarie", "Paște", "1 Mai", "Rusalii", "15 august", "30 noiembrie–1 decembrie"]
+}

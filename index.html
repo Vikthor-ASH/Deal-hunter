@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vânătorul de oferte</title>
+<meta name="description" content="Cele mai ieftine vacanțe zbor + cazare din Cluj, actualizate de două ori pe zi.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icons/icon.svg" alt="" width="28" height="28"><h1>Vânătorul de oferte</h1></div>
+  <button id="menuBtn" class="icon-btn" aria-label="Setări">⚙︎</button>
+</header>
+
+<main>
+  <section id="hero" class="hero" hidden></section>
+  <section id="alerts" class="alerts" hidden></section>
+
+  <div class="toolbar">
+    <div id="chips" class="chips" role="tablist"></div>
+    <div class="row">
+      <select id="sort" aria-label="Sortare">
+        <option value="price">Cele mai ieftine</option>
+        <option value="date">Cele mai apropiate</option>
+        <option value="rating">Nota cazării</option>
+      </select>
+      <label class="toggle"><input type="checkbox" id="fromCluj"> Doar din Cluj</label>
+      <select id="cur" aria-label="Monedă"><option value="eur">€</option><option value="ron">lei</option></select>
+    </div>
+  </div>
+
+  <section id="list" class="list" aria-live="polite"></section>
+
+  <section id="hack" class="panel" hidden></section>
+  <section id="notes" class="panel" hidden></section>
+</main>
+
+<dialog id="menu">
+  <form method="dialog">
+    <h2>Setări</h2>
+    <label>Raport
+      <select id="history"></select>
+    </label>
+    <p id="meta" class="muted"></p>
+    <div class="links">
+      <a id="xlsx" class="btn" href="data/xlsx/latest.xlsx">⬇︎ Excel</a>
+      <a id="runNow" class="btn" target="_blank" rel="noopener">▶︎ Rulează acum</a>
+      <a id="repo" class="btn ghost" target="_blank" rel="noopener">GitHub</a>
+    </div>
+    <p class="muted small">„Rulează acum” deschide GitHub Actions → <b>Run workflow</b> (poți alege alt model acolo).</p>
+    <button class="btn ghost" value="close">Închide</button>
+  </form>
+</dialog>
+
+<footer class="foot"><span id="ver"></span></footer>
+<script src="app.js" type="module"></script>
+</body>
+</html>

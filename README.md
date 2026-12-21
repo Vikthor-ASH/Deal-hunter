@@ -1,1 +1,47 @@
-# Deal-hunter
+# ✈️ Vânătorul de oferte
+
+Aplicație de telefon (PWA) care arată cele mai ieftine vacanțe **zbor + cazare** din Cluj, pentru 2 persoane, în stilul Bertei. Rulează de două ori pe zi, singură, în GitHub Actions, cu Claude + căutare web. Merge pe orice dispozitiv: telefon, tabletă, laptop.
+
+```
+GitHub Actions (08:00 / 20:00)  →  agent/hunt.py  →  Claude API + web search
+            ↓ scrie data/latest.json, istoric, Excel
+GitHub Pages  →  index.html (PWA, instalabilă pe ecranul telefonului)
+```
+
+## Instalare (o singură dată, ~10 minute)
+
+1. **Creează repo-ul** `Deal-hunter` pe https://github.com/Vikthor-ASH (Public, ca Pages să fie gratuit) și urcă tot conținutul acestui folder.
+   Din terminal: `git init && git add . && git commit -m "v1.0.0" && git branch -M main && git remote add origin https://github.com/Vikthor-ASH/Deal-hunter.git && git push -u origin main`
+2. **Cheia API**: Settings → Secrets and variables → Actions → *New repository secret* → `ANTHROPIC_API_KEY` = cheia ta de pe https://console.anthropic.com. Activează și **Web search** în consola Anthropic (Settings → Privacy/Tools), dacă e cerut.
+3. **GitHub Pages**: Settings → Pages → *Deploy from a branch* → `main` / `/ (root)`. După ~1 minut aplicația e la `https://vikthor-ash.github.io/Deal-hunter/`.
+4. **Pe telefon**: deschide adresa → *Add to Home Screen* (iPhone: Share → Adaugă pe ecranul principal; Android: meniul ⋮ → Instalează aplicația).
+5. **Test**: Actions → *Vânătoare de oferte* → **Run workflow**.
+
+## Modele și versiuni
+
+- Modelul e în `agent/config.json` (`model`), cu `fallback_models`: dacă unul e retras sau dă eroare, se trece automat la următorul.
+- Poți forța alt model fără să modifici codul: variabila de repo `HUNT_MODEL` (Settings → Variables) sau câmpul *model* la **Run workflow**.
+- În fiecare luni, `models.yml` verifică lista de modele din API și deschide un *issue* dacă modelul tău nu mai există sau a apărut o versiune nouă din aceeași familie.
+- Dependabot propune lunar actualizări pentru acțiuni și pachete Python.
+- Versiunea aplicației e în `VERSION`; fiecare raport memorează modelul și versiunea folosite (le vezi în ⚙︎ din aplicație).
+
+## Personalizare
+
+- `agent/prompt.md`: instrucțiunile vânătorului (metoda Berta, onestitate).
+- `agent/config.json`: oraș/aeroport de plecare, ținte de preț, sărbători, câte oferte, câte căutări web.
+- `agent/schema.json`: forma datelor pe care le citește aplicația.
+- Ora rulării: `cron` în `.github/workflows/hunt.yml` (este în UTC).
+
+## Cost
+
+Fiecare rulare consumă tokeni Claude plus căutări web (facturate separat de Anthropic). Ține `max_searches` mic dacă vrei cost redus și urmărește consumul în consola Anthropic. GitHub Actions și Pages sunt gratuite pentru repo-uri publice.
+
+## Rulare locală
+
+```bash
+pip install -r requirements.txt
+ANTHROPIC_API_KEY=... python agent/hunt.py            # o vânătoare reală
+python -m http.server 8000                              # apoi http://localhost:8000
+```
+
+Prețurile marcate „~” sunt estimări (preț „de la”, fără date exacte). Verifică mereu pe site înainte de rezervare.

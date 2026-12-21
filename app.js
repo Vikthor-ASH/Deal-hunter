@@ -1,0 +1,131 @@
+// Vânătorul de oferte – PWA. Citește data/latest.json (scris de GitHub Actions) și îl afișează.
+const DEFAULT_REPO = "Vikthor-ASH/Deal-hunter";
+const repo = (() => {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  const seg = location.pathname.split("/").filter(Boolean)[0];
+  return m && seg ? `${m[1]}/${seg}` : DEFAULT_REPO;
+})();
+const $ = s => document.querySelector(s);
+const CATS = ["toate", "🔥", "sărbători", "soare", "exotic", "city break"];
+const state = { data: null, cat: "toate", sort: "price", onlyClj: false, cur: "eur" };
+try { Object.assign(state, JSON.parse(localStorage.getItem("vo-prefs") || "{}")); } catch {}
+const save = () => { try { localStorage.setItem("vo-prefs", JSON.stringify({ sort: state.sort, onlyClj: state.onlyClj, cur: state.cur })); } catch {} };
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (eur, cur = state.cur) => {
+  if (eur == null || isNaN(eur)) return "—";
+  const r = state.data?.fx?.eur_ron;
+  return cur === "ron" && r ? `${Math.round(eur * r).toLocaleString("ro-RO")} lei`
+    : `${Number(eur).toLocaleString("ro-RO", { maximumFractionDigits: eur < 100 ? 2 : 0 })} €`;
+};
+const d8 = s => s ? new Date(s + "T12:00").toLocaleDateString("ro-RO", { day: "numeric", month: "short" }) : "";
+const safeUrl = u => /^https:\/\//.test(u || "") ? u : null;
+
+async function load(name = "latest") {
+  const url = name === "latest" ? "data/latest.json" : `data/history/${name}.json`;
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error(r.status);
+  state.data = await r.json();
+  $("#xlsx").href = name === "latest" ? "data/xlsx/latest.xlsx" : `data/xlsx/Oferte ${name}.xlsx`;
+  render();
+}
+
+function render() {
+  const d = state.data, m = d.meta || {};
+  const top = d.offers.find(o => o.id === d.top_deal_id) || d.offers[0];
+  const when = m.generated_at ? new Date(m.generated_at) : null;
+  const hero = $("#hero");
+  if (top) {
+    hero.hidden = false;
+    hero.innerHTML = `<small>🔥 Cea mai tare ofertă · ${({dimineata:"dimineață",seara:"seară"})[m.slot] || ""} ${when ? when.toLocaleDateString("ro-RO") : ""}</small>
+      <b>${esc(top.flag)} ${esc(top.destination)}, ${d8(top.date_from)}–${d8(top.date_to)}</b>
+      ${top.estimate ? "~" : ""}${money(top.total_pp_eur)}/pers. zbor + cazare`;
+  }
+  const al = $("#alerts");
+  al.hidden = !d.alerts?.length;
+  al.innerHTML = `<b>⏰ Atenție</b><ul>${(d.alerts || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>`;
+
+  $("#chips").innerHTML = CATS.map(c => `<button class="chip" role="tab" aria-selected="${c === state.cat}" data-c="${c}">${c === "🔥" ? "🔥 sub țintă" : c}</button>`).join("");
+
+  let list = d.offers.filter(o =>
+    (state.cat === "toate" || (state.cat === "🔥" ? o.hot : o.category === state.cat)) &&
+    (!state.onlyClj || o.departure_airport === "CLJ"));
+  const rating = o => Math.max(...(o.stays || []).map(s => s.rating || 0), 0);
+  list.sort(state.sort === "date" ? (a, b) => a.date_from.localeCompare(b.date_from)
+    : state.sort === "rating" ? (a, b) => rating(b) - rating(a) : (a, b) => a.total_pp_eur - b.total_pp_eur);
+
+  $("#list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">Nicio ofertă pentru filtrul ăsta.</div>`;
+
+  const h = d.hack, hk = $("#hack");
+  hk.hidden = !h?.segments?.length;
+  if (h?.segments) hk.innerHTML = `<h2>💡 Hack-ul zilei: ${esc(h.title)}</h2><ul>${h.segments.map(s =>
+    `<li>${esc(s.segment)} – ${esc(s.airline)}: <b>${money(s.price_pp_eur)}</b> ${s.note ? `<span class="muted">(${esc(s.note)})</span>` : ""} ${safeUrl(s.link) ? `<a href="${safeUrl(s.link)}" target="_blank" rel="noopener">link</a>` : ""}</li>`).join("")}</ul>
+    <p><b>Total zboruri: ${money(h.total_pp_eur)}/pers.</b> <span class="muted">${esc(h.risk)}</span></p>`;
+
+  const n = $("#notes");
+  n.hidden = false;
+  n.innerHTML = `<h2>Costuri ascunse și ce n-am verificat</h2>
+    <ul>${(d.hidden_costs || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+    <p class="muted">${esc(d.method)}</p>
+    <p><b>Neverificat / blocat:</b> ${(d.unverified || []).map(esc).join(" · ")}</p>
+    <p class="muted small">Curs BNR ${esc(d.fx?.date)}: 1 € = ${esc(d.fx?.eur_ron)} lei · 1 USD = ${esc(d.fx?.usd_ron)} lei</p>`;
+
+  $("#meta").textContent = `Generat ${when ? when.toLocaleString("ro-RO") : "?"} · model: ${m.model || "?"} · versiune date ${m.app_version || "?"}`;
+  $("#sort").value = state.sort; $("#fromCluj").checked = state.onlyClj; $("#cur").value = state.cur;
+}
+
+function card(o) {
+  const tags = [o.category, o.holiday, o.departure_airport === "CLJ" ? "din Cluj" : `plecare ${o.departure_airport}`,
+    o.direct ? "direct" : "cu escală"].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`);
+  if (o.hot) tags.unshift(`<span class="tag hot">🔥 sub țintă</span>`);
+  if (o.estimate) tags.push(`<span class="tag est">~ estimare</span>`);
+  const stays = (o.stays || []).map(s => `<div class="stay"><b>${esc(s.name)}${s.rating ? ` · ${s.rating}` : ""}${s.reviews ? ` (${Number(s.reviews).toLocaleString("ro-RO")} rec.)` : ""}</b>
+    <span class="sub">${esc([s.type, s.location].filter(Boolean).join(" · "))}</span>
+    <dl class="kv"><dt>${o.nights} nopți</dt><dd>${money(s.total_eur)} pt 2 · ${money(s.total_eur / 2)}/pers.</dd>
+    <dt>Cel mai ieftin</dt><dd>${esc(s.cheapest_site)} ${s.vs_next ? `<span class="muted">(${esc(s.vs_next)})</span>` : ""}</dd>
+    ${s.cancellation ? `<dt>Anulare</dt><dd>${esc(s.cancellation)}</dd>` : ""}
+    ${s.breakfast || s.pool ? `<dt>Extra</dt><dd>${[s.breakfast && "mic dejun", s.pool && "piscină"].filter(Boolean).join(", ")}</dd>` : ""}</dl>
+    <div class="links">${safeUrl(s.link_booking) ? `<a class="btn ghost" href="${safeUrl(s.link_booking)}" target="_blank" rel="noopener">Booking</a>` : ""}
+    ${safeUrl(s.link_vio) ? `<a class="btn ghost" href="${safeUrl(s.link_vio)}" target="_blank" rel="noopener">Vio</a>` : ""}</div></div>`).join("");
+  return `<details class="card"><summary>
+    <span class="hook">${esc(o.hook)}</span>
+    <span><span class="dest">${esc(o.flag)} ${esc(o.destination)}</span><br><span class="sub">${d8(o.date_from)} – ${d8(o.date_to)} · ${o.nights} nopți</span></span>
+    <span class="price">${o.estimate ? "~" : ""}${money(o.total_pp_eur)}<small>/pers. · 2 pers. ${money(o.total_pp_eur * 2)}</small></span>
+    <span class="tags">${tags.join("")}</span></summary>
+    <div class="body">
+      <h3>✈️ Zbor</h3>
+      <dl class="kv"><dt>Companie</dt><dd>${esc(o.airline)} · ${o.direct ? "direct" : "cu escală"}${o.flight_times ? ` · ${esc(o.flight_times)}` : ""}</dd>
+      <dt>Preț</dt><dd>${money(o.flight_pp_eur)}/pers. dus-întors · ${esc(o.baggage)}</dd>
+      ${o.from_cluj_pp_eur ? `<dt>Din Cluj</dt><dd>+${money(o.from_cluj_pp_eur)}/pers. până la ${esc(o.departure_airport)}</dd>` : ""}
+      <dt>Bază preț</dt><dd>${esc(o.price_basis)}</dd></dl>
+      <div class="links">${safeUrl(o.link_flight) ? `<a class="btn" href="${safeUrl(o.link_flight)}" target="_blank" rel="noopener">Caută zborul</a>` : ""}</div>
+      <h3>🏨 Cazare</h3>${stays}
+      ${o.local_transport ? `<h3>🚗 Transport local</h3><p>${esc(o.local_transport)}</p>` : ""}
+      ${o.weather ? `<h3>☀️ Vremea</h3><p>${esc(o.weather)}</p>` : ""}
+      ${o.todo?.length ? `<h3>Ce faci acolo</h3><p>${o.todo.map(esc).join(" · ")}</p>` : ""}
+      ${o.tip ? `<h3>💡 Sfat</h3><p>${esc(o.tip)}</p>` : ""}
+      <p class="muted small">Sursă: ${esc(o.source)}</p>
+    </div></details>`;
+}
+
+async function loadHistory() {
+  try {
+    const list = await (await fetch("data/index.json", { cache: "no-cache" })).json();
+    $("#history").innerHTML = `<option value="latest">Cel mai recent</option>` +
+      list.map(s => `<option value="${esc(s)}">${esc(s.replace(/-dimineata$/, " · dimineață").replace(/-seara$/, " · seară"))}</option>`).join("");
+  } catch {}
+}
+
+$("#chips").addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (c) { state.cat = c.dataset.c; render(); } });
+$("#sort").onchange = e => { state.sort = e.target.value; save(); render(); };
+$("#fromCluj").onchange = e => { state.onlyClj = e.target.checked; save(); render(); };
+$("#cur").onchange = e => { state.cur = e.target.value; save(); render(); };
+$("#menuBtn").onclick = () => $("#menu").showModal();
+$("#history").onchange = e => load(e.target.value).catch(() => alert("Raportul nu s-a putut încărca."));
+$("#runNow").href = `https://github.com/${repo}/actions/workflows/hunt.yml`;
+$("#repo").href = `https://github.com/${repo}`;
+fetch("VERSION").then(r => r.text()).then(v => $("#ver").textContent = `Aplicație v${v.trim()} · ${repo}`).catch(() => {});
+
+load().catch(() => { $("#list").innerHTML = `<div class="empty">Nu am putut încărca ofertele. Verifică conexiunea.</div>`; });
+loadHistory();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

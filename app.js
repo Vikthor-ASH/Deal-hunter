@@ -1,13 +1,8 @@
 // Vânătorul de oferte – PWA. Citește data/latest.json (scris de GitHub Actions) și îl afișează.
-const DEFAULT_REPO = "Vikthor-ASH/Deal-hunter";
-const repo = (() => {
-  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
-  const seg = location.pathname.split("/").filter(Boolean)[0];
-  return m && seg ? `${m[1]}/${seg}` : DEFAULT_REPO;
-})();
+import { repo, command } from "./cmd.js";
 const $ = s => document.querySelector(s);
 const CATS = ["toate", "🔥", "sărbători", "soare", "exotic", "city break"];
-const state = { current: "latest", reports: [], data: null, cat: "toate", sort: "price", onlyClj: false, cur: "eur" };
+const state = { current: "latest", reports: [], showHidden: false, data: null, cat: "toate", sort: "price", onlyClj: false, cur: "eur" };
 try { Object.assign(state, JSON.parse(localStorage.getItem("vo-prefs") || "{}")); } catch {}
 const save = () => { try { localStorage.setItem("vo-prefs", JSON.stringify({ sort: state.sort, onlyClj: state.onlyClj, cur: state.cur })); } catch {} };
 
@@ -54,14 +49,18 @@ function render() {
 
   $("#chips").innerHTML = CATS.map(c => `<button class="chip" role="tab" aria-selected="${c === state.cat}" data-c="${c}">${c === "🔥" ? "🔥 sub țintă" : c}</button>`).join("");
 
-  let list = d.offers.filter(o =>
+  const fbLocal = (() => { try { return JSON.parse(localStorage.getItem("vo-fb") || "{}"); } catch { return {}; } })();
+  const isHidden = o => (fbLocal[o.destination] ?? (o.learn?.disliked ? "dislike" : "")) === "dislike";
+  const hiddenN = d.offers.filter(isHidden).length;
+  let list = d.offers.filter(o => (state.showHidden || !isHidden(o)) &&
     (state.cat === "toate" || (state.cat === "🔥" ? o.hot : o.category === state.cat)) &&
     (!state.onlyClj || o.departure_airport === "CLJ"));
   const rating = o => Math.max(...(o.stays || []).map(s => s.rating || 0), 0);
   list.sort(state.sort === "date" ? (a, b) => a.date_from.localeCompare(b.date_from)
     : state.sort === "rating" ? (a, b) => rating(b) - rating(a) : (a, b) => a.total_pp_eur - b.total_pp_eur);
 
-  $("#list").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">Nicio ofertă pentru filtrul ăsta.</div>`;
+  $("#list").innerHTML = (list.length ? list.map(o => card(o, fbLocal[o.destination])).join("") : `<div class="empty">Nicio ofertă pentru filtrul ăsta.</div>`)
+    + (hiddenN ? `<p class="muted small center"><button class="linkbtn" id="toggleHidden">${state.showHidden ? "Ascunde" : "Arată"} ${hiddenN} ${hiddenN === 1 ? "ofertă marcată" : "oferte marcate"} 👎</button></p>` : "");
 
   const h = d.hack, hk = $("#hack");
   hk.hidden = !h?.segments?.length;
@@ -81,11 +80,18 @@ function render() {
   $("#sort").value = state.sort; $("#fromCluj").checked = state.onlyClj; $("#cur").value = state.cur;
 }
 
-function card(o) {
+function card(o, fb) {
   const tags = [o.category, o.holiday, o.departure_airport === "CLJ" ? "din Cluj" : `plecare ${o.departure_airport}`,
     o.direct ? "direct" : "cu escală"].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`);
   if (o.hot) tags.unshift(`<span class="tag hot">🔥 sub țintă</span>`);
   if (o.estimate) tags.push(`<span class="tag est">~ estimare</span>`);
+  const L = o.learn || {};
+  if (L.delta_pct < -1) tags.unshift(`<span class="tag down">↓ ${Math.abs(L.delta_pct)}% față de data trecută</span>`);
+  else if (L.delta_pct > 1) tags.push(`<span class="tag">↑ ${L.delta_pct}%</span>`);
+  if (L.is_low && !L.new) tags.unshift(`<span class="tag down">📉 minim istoric</span>`);
+  if (L.new) tags.push(`<span class="tag">🆕 nou</span>`);
+  const liked = (fb ?? (L.liked ? "like" : L.disliked ? "dislike" : "")) ;
+  if (liked === "like") tags.unshift(`<span class="tag hot">❤️ îți place</span>`);
   const stays = (o.stays || []).map(s => `<div class="stay"><b>${esc(s.name)}${s.rating ? ` · ${s.rating}` : ""}${s.reviews ? ` (${Number(s.reviews).toLocaleString("ro-RO")} rec.)` : ""}</b>
     <span class="sub">${esc([s.type, s.location].filter(Boolean).join(" · "))}</span>
     <dl class="kv"><dt>${o.nights} nopți</dt><dd>${money(s.total_eur)} pt 2 · ${money(s.total_eur / 2)}/pers.</dd>
@@ -112,6 +118,9 @@ function card(o) {
       ${o.todo?.length ? `<h3>Ce faci acolo</h3><p>${o.todo.map(esc).join(" · ")}</p>` : ""}
       ${o.tip ? `<h3>💡 Sfat</h3><p>${esc(o.tip)}</p>` : ""}
       <p class="muted small">Sursă: ${esc(o.source)}</p>
+      <div class="links fb"><button class="btn ghost${liked === "like" ? " on" : ""}" data-fb="like" data-d="${esc(o.destination)}">👍 Îmi place</button>
+      <button class="btn ghost${liked === "dislike" ? " on" : ""}" data-fb="dislike" data-d="${esc(o.destination)}">👎 Nu mă interesează</button></div>
+      <p class="muted small">Vânătorul învață din 👍/👎: caută mai des ce-ți place și nu mai aduce ce nu vrei.</p>
     </div></details>`;
 }
 
@@ -153,6 +162,16 @@ async function loadRuns() {
   }
 }
 
+$("#list").addEventListener("click", async e => {
+  if (e.target.id === "toggleHidden") { state.showHidden = !state.showHidden; render(); return; }
+  const b = e.target.closest("[data-fb]"); if (!b) return;
+  const fb = (() => { try { return JSON.parse(localStorage.getItem("vo-fb") || "{}"); } catch { return {}; } })();
+  fb[b.dataset.d] = b.dataset.fb; try { localStorage.setItem("vo-fb", JSON.stringify(fb)); } catch {}
+  const r = await command(`[${b.dataset.fb}] ${b.dataset.d}`);
+  if (r.sent) toast(b.dataset.fb === "like" ? "👍 Trimis. Se aplică de la următoarea rulare." : "👎 Trimis. Nu mai apare de la următoarea rulare.");
+  render();
+});
+function toast(t) { const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, 3500); }
 $("#chips").addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (c) { state.cat = c.dataset.c; render(); } });
 $("#sort").onchange = e => { state.sort = e.target.value; save(); render(); };
 $("#fromCluj").onchange = e => { state.onlyClj = e.target.checked; save(); render(); };

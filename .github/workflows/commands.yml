@@ -1,0 +1,36 @@
+name: Comenzi din aplicație
+
+# Butoanele din aplicație deschid un issue cu titlul [run], [program], [acces], [like] sau [dislike].
+# Cine poate ce: vezi agent/commands.py (proprietarul tot; ceilalți doar dacă accesul e „public”).
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: commands
+  cancel-in-progress: false
+
+jobs:
+  command:
+    if: startsWith(github.event.issue.title, '[')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: agent
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          ISSUE_ASSOC: ${{ github.event.issue.author_association }}
+        run: python agent/commands.py

@@ -1,0 +1,38 @@
+name: Ceasul programului
+
+# Verifică la fiecare 30 de minute programul din data/schedule.json (editabil din aplicație)
+# și pornește vânătoarea când e ora. Nu consumă nimic în afară de câteva secunde de Actions.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: tick
+  cancel-in-progress: true
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: |
+            agent
+            data/schedule.json
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install requests
+      - id: gate
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python agent/gate.py
+      - if: steps.gate.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run hunt.yml --repo "$GITHUB_REPOSITORY" -f trigger=schedule

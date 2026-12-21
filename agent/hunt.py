@@ -13,7 +13,27 @@ APP_VERSION = (ROOT / "VERSION").read_text().strip()
 
 
 def load_cfg():
-    return json.loads((AGENT / "config.json").read_text())
+    cfg = json.loads((AGENT / "config.json").read_text())
+    try:  # ce a învățat agent/learn.py la rulările anterioare
+        cfg["learned"] = json.loads((DATA / "learned.json").read_text())
+        cfg["targets_eur_pp"] = {**cfg["targets_eur_pp"], **cfg["learned"].get("targets_eur_pp", {})}
+    except (FileNotFoundError, ValueError):
+        cfg["learned"] = {}
+    return cfg
+
+
+def learned_notes(cfg):
+    L = cfg.get("learned") or {}
+    notes = []
+    if L.get("prefer"):
+        notes.append("Utilizatorul a apreciat (👍) aceste destinații; caută-le cu prioritate dacă au oferte bune: " + ", ".join(L["prefer"]) + ".")
+    if L.get("avoid"):
+        notes.append("Utilizatorul NU vrea (👎) aceste destinații; nu le include: " + ", ".join(L["avoid"]) + ".")
+    if L.get("often_seen"):
+        notes.append("Apar des în rapoartele anterioare; include-le doar dacă prețul a scăzut, altfel caută destinații noi: " + ", ".join(L["often_seen"]) + ".")
+    if L.get("record_lows"):
+        notes.append("La ultima rulare aveau prețul cel mai mic din istoric (verifică dacă se mai țin): " + ", ".join(L["record_lows"]) + ".")
+    return ("\n\nCE AM ÎNVĂȚAT DIN RULĂRILE ANTERIOARE\n- " + "\n- ".join(notes)) if notes else ""
 
 
 def build_prompt(cfg, now, slot):
@@ -31,7 +51,7 @@ def build_prompt(cfg, now, slot):
              .replace("{home_airport}", cfg["home_airport"])
              .replace("{offers_min}", str(cfg["offers_min"]))
              .replace("{offers_max}", str(cfg["offers_max"]))
-             .replace("{schema}", schema))
+             .replace("{schema}", schema)) + learned_notes(cfg)
 
 
 def call_claude(cfg, model, prompt):

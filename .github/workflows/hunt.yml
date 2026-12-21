@@ -1,13 +1,20 @@
 name: Vânătoare de oferte
+run-name: ${{ inputs.trigger == 'schedule' && '🗓 Programată' || inputs.trigger == 'issue' && format('▶︎ Din aplicație ({0})', inputs.by) || '▶︎ Manuală' }}
 
+# Pornită de tick.yml (programul din data/schedule.json), de commands.yml (butoanele din aplicație) sau manual.
 on:
-  schedule:
-    # ~08:00 și ~20:00 ora României iarna (UTC+2); vara iese 09:00/21:00. Minutul :47 evită aglomerația de la :00.
-    - cron: "47 5,17 * * *"
   workflow_dispatch:
     inputs:
       model:
         description: "Model Claude (gol = cel din agent/config.json)"
+        required: false
+        default: ""
+      trigger:
+        description: "schedule | issue | manual"
+        required: false
+        default: "manual"
+      by:
+        description: "Cine a pornit-o din aplicație"
         required: false
         default: ""
 
@@ -34,10 +41,14 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           HUNT_MODEL: ${{ inputs.model || vars.HUNT_MODEL }}
         run: python agent/hunt.py
+      - name: Învață din rezultate (istoric, trenduri, ținte, preferințe)
+        run: python agent/learn.py
       - name: Salvează raportul în repo (GitHub Pages se actualizează singur)
         run: |
           git config user.name "vanator-oferte[bot]"
           git config user.email "actions@users.noreply.github.com"
           git add data
-          git diff --cached --quiet || git commit -m "Oferte $(TZ=Europe/Bucharest date +'%Y-%m-%d %H:%M')"
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Oferte $(TZ=Europe/Bucharest date +'%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push && exit 0; sleep 5; done
+          exit 1

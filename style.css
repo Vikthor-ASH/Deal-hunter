@@ -77,3 +77,8 @@ input[type=password]{flex:1;min-width:180px}
 .runs .run:last-child{border-bottom:0}
 .mt8{margin-top:8px}
 code{font-size:12px;background:var(--bg);padding:1px 4px;border-radius:4px}
+.tag.down{background:#e7f6ee;color:#15803d;border-color:transparent;font-weight:600}
+@media (prefers-color-scheme:dark){.tag.down{background:#11291c;color:#4ade80}}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.center{text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;font-size:14px;z-index:20;max-width:92vw}

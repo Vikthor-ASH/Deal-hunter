@@ -7,12 +7,22 @@ Aplicație de telefon (PWA) care caută singură, de două ori pe zi, cele mai i
 **Ce poți face din aplicație**
 - vezi ofertele curente, filtrate pe categorii, plecare din Cluj, lei/euro;
 - deschizi orice raport mai vechi din istoric și descarci Excel-ul lui;
-- pornești o vânătoare acum, alegi orele la care rulează automat sau o oprești (pagina *Rulări și program*);
+- pornești o vânătoare acum, alegi orele la care rulează automat sau o oprești (pagina *Rulări și program*), fără niciun token;
+- dai 👍/👎 ofertelor: vânătorul învață ce-ți place;
+- decizi cine o poate folosi: doar tu sau oricine are linkul (cu limită zilnică de rulări);
 - o instalezi pe ecranul telefonului ca pe o aplicație obișnuită.
 
+**Cum învață singur (după fiecare rulare, `agent/learn.py`)**
+- ține istoricul prețurilor pe destinație și marchează *↓ scăderi* și *📉 minim istoric*;
+- își ajustează țintele de preț pe categorie din prețurile reale văzute (după ~10 observații);
+- caută mai des destinațiile cu 👍, nu le mai aduce pe cele cu 👎 și caută destinații noi în locul celor care apar mereu.
+
+**Cum merg butoanele fără token:** fiecare buton deschide un *issue* precompletat (`[run]`, `[program] 07:47, 19:47`, `[acces] public`, `[like] Napoli`…). Apeși *Create*, iar workflow-ul `commands.yml` execută comanda, răspunde în issue și îl închide. Programul stă în `data/schedule.json`; `tick.yml` verifică la 30 de minute dacă e ora și pornește `hunt.yml`.
+
 ```
-GitHub Actions (program ales în aplicație)  →  agent/hunt.py
-            ↓ scrie data/latest.json, istoric, Excel
+aplicație (butoane) → issue [comandă] → commands.yml ─┐
+tick.yml (la 30 min, data/schedule.json) ─────────────┴→ hunt.yml → agent/hunt.py → agent/learn.py
+                                     ↓ data/latest.json, istoric, Excel, memory.json, learned.json
 GitHub Pages  →  index.html + runs.html (PWA, instalabilă)
 ```
 
@@ -38,7 +48,7 @@ GitHub Pages  →  index.html + runs.html (PWA, instalabilă)
 - `agent/prompt.md`: instrucțiunile vânătorului (metoda Berta, onestitate).
 - `agent/config.json`: oraș/aeroport de plecare, ținte de preț, sărbători, câte oferte, câte căutări web.
 - `agent/schema.json`: forma datelor pe care le citește aplicația.
-- Ora rulării: din aplicație, pagina **Rulări și program** (sau `cron` în `.github/workflows/hunt.yml`, în UTC).
+- Ora rulării: din aplicație, pagina **Rulări și program** (sau direct în `data/schedule.json`, ora României).
 
 ## Cost
 

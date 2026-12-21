@@ -17,31 +17,6 @@
 </header>
 
 <main>
-  <section id="tokenBox" class="panel">
-    <h2>🔑 Acces GitHub</h2>
-    <div id="tokenOff">
-      <p class="small">Ca să pornești rulări și să schimbi programul de aici, aplicația are nevoie de un token GitHub. Lista de rulări merge și fără.</p>
-      <details class="small">
-        <summary><b>Cum fac tokenul (2 minute)</b></summary>
-        <ol>
-          <li>Deschide <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nou</a>.</li>
-          <li>Nume: <code>deal-hunter-app</code>. Expirare: cât vrei.</li>
-          <li><b>Repository access</b> → <i>Only select repositories</i> → <code>Deal-hunter</code>.</li>
-          <li><b>Permissions → Repository</b>: <i>Actions</i> = Read and write, <i>Contents</i> = Read and write, <i>Workflows</i> = Read and write.</li>
-          <li><b>Generate token</b>, copiază-l și lipește-l mai jos.</li>
-        </ol>
-      </details>
-      <div class="row mt8">
-        <input id="tokenIn" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Token GitHub">
-        <button id="tokenSave" class="btn">Salvează</button>
-      </div>
-      <p class="muted small">Tokenul rămâne doar pe acest dispozitiv (în browser) și pleacă doar spre api.github.com.</p>
-    </div>
-    <div id="tokenOn" hidden>
-      <p class="small">✅ Conectat ca <b id="who">…</b>. <button id="tokenDel" class="linkbtn">Șterge tokenul de pe dispozitiv</button></p>
-    </div>
-  </section>
-
   <section class="panel">
     <h2>▶︎ Rulează acum</h2>
     <div class="row">
@@ -58,16 +33,45 @@
 
   <section class="panel">
     <h2>🗓 Programul automat</h2>
-    <label class="toggle"><input type="checkbox" id="enabled"> Rulează automat</label>
-    <p class="small mt8">Ore (ora României):</p>
+    <p id="schedNow" class="small">Se încarcă…</p>
+    <p class="small mt8">Ore noi (ora României):</p>
     <div id="times" class="reports"></div>
     <div class="row mt8">
       <input id="newTime" type="time" value="12:47" aria-label="Oră nouă">
-      <button id="addTime" class="btn ghost">+ Adaugă oră</button>
+      <button id="addTime" class="btn ghost">+ Adaugă</button>
+    </div>
+    <div class="row mt8">
       <button id="saveSched" class="btn">Salvează programul</button>
+      <button id="pauseSched" class="btn ghost">⏸ Oprește automat</button>
     </div>
     <p id="schedMsg" class="muted small"></p>
-    <p class="muted small">GitHub poate întârzia rulările programate cu 5–30 de minute. Orele se salvează în UTC, deci la trecerea la ora de vară rulările vin cu o oră mai târziu; salvează din nou programul după schimbarea orei.</p>
+    <p class="muted small">Ceasul verifică programul la fiecare 30 de minute, iar GitHub mai poate întârzia câteva minute, deci rularea pornește în cel mult ~40 de minute după ora aleasă. Doar proprietarul poate schimba programul.</p>
+  </section>
+
+  <section class="panel">
+    <h2>🔓 Cine poate folosi aplicația</h2>
+    <p id="accessNow" class="small">…</p>
+    <div class="row"><button id="accPublic" class="btn ghost">Oricine are linkul</button><button id="accOwner" class="btn ghost">Doar eu</button></div>
+    <p class="muted small">„Oricine are linkul” lasă prietenii (cu cont GitHub) să pornească rulări și să dea 👍/👎, cu limită de <span id="cap">4</span> rulări manuale pe zi, ca să nu se consume prea mult. Programul și accesul le schimbi doar tu.</p>
+  </section>
+
+  <section class="panel">
+    <h2>ℹ︎ Cum funcționează butoanele</h2>
+    <p class="small">Fără nicio configurare: butonul deschide GitHub cu comanda deja scrisă; apeși <b>Create</b> și gata (trebuie să fii logat pe GitHub). Răspunsul vine în câteva secunde.</p>
+    <details class="small">
+      <summary><b>Opțional: trimite dintr-o atingere, fără să mai deschidă GitHub</b></summary>
+      <div id="tokenOff">
+        <ol>
+          <li>Deschide <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nou</a>.</li>
+          <li>Repository access → <i>Only select repositories</i> → <code>Deal-hunter</code>.</li>
+          <li>Permissions → Repository → <i>Issues</i> = Read and write (doar atât).</li>
+          <li>Generează-l și lipește-l aici:</li>
+        </ol>
+        <div class="row"><input id="tokenIn" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Token GitHub"><button id="tokenSave" class="btn">Salvează</button></div>
+        <p class="muted small">Rămâne doar în browserul acestui dispozitiv.</p>
+      </div>
+      <p id="tokenOn" hidden>✅ Token salvat pe acest dispozitiv. <button id="tokenDel" class="linkbtn">Șterge-l</button></p>
+    </details>
   </section>
 
   <section class="panel">

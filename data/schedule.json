@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "times": ["07:47", "19:47"],
+  "access": "owner",
+  "max_manual_runs_per_day": 4
+}

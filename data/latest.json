@@ -73,7 +73,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/clj/her/270418/270422/?adultsv2=2",
       "source": "Aventurescu 16.12.2026",
       "total_2_eur": 189.0,
-      "total_2_ron": 1011
+      "total_2_ron": 1011,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "napoli-ian",
@@ -124,7 +129,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/clj/nap/270122/270125/?adultsv2=2",
       "source": "Aventurescu 21.12 + Booking 21.12",
       "total_2_eur": 225.68,
-      "total_2_ron": 1207
+      "total_2_ron": 1207,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "abudhabi-ian",
@@ -175,7 +185,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/clj/auh/270123/270126/?adultsv2=2",
       "source": "Aeroport Cluj / romania-insider",
       "total_2_eur": 373.84,
-      "total_2_ron": 2000
+      "total_2_ron": 2000,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "larnaca-paste",
@@ -226,7 +241,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/clj/lca/270429/270504/?adultsv2=2",
       "source": "Booking 21.12 + Kayak",
       "total_2_eur": 621.0,
-      "total_2_ron": 3322
+      "total_2_ron": 3322,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "muscat-mar",
@@ -277,7 +297,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/otp/mct/270228/270307/?adultsv2=2",
       "source": "Aventurescu 18.12",
       "total_2_eur": 727.46,
-      "total_2_ron": 3891
+      "total_2_ron": 3891,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "tenerife-ian",
@@ -343,7 +368,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/otp/tfs/270114/270120/?adultsv2=2",
       "source": "Aventurescu 14.12",
       "total_2_eur": 774.8,
-      "total_2_ron": 4144
+      "total_2_ron": 4144,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "hurghada-craciun",
@@ -393,7 +423,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/otp/hrg/261223/261230/?adultsv2=2",
       "source": "Aventurescu 16.12",
       "total_2_eur": 905.7,
-      "total_2_ron": 4845
+      "total_2_ron": 4845,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "sharm-ian",
@@ -442,7 +477,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/otp/ssh/270118/270125/?adultsv2=2",
       "source": "Aventurescu 14.12",
       "total_2_eur": 1104.8,
-      "total_2_ron": 5910
+      "total_2_ron": 5910,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     },
     {
       "id": "srilanka-ian",
@@ -492,7 +532,12 @@
       "link_flight": "https://www.skyscanner.ro/transport/zboruri/otp/cmb/270109/270122/?adultsv2=2",
       "source": "Aventurescu 14.12 + Booking",
       "total_2_eur": 1745.0,
-      "total_2_ron": 9334
+      "total_2_ron": 9334,
+      "learn": {
+        "new": true,
+        "liked": false,
+        "disliked": false
+      }
     }
   ],
   "hack": {
@@ -543,6 +588,14 @@
     "slot": "dimineata",
     "model": "raport manual (sesiune Claude)",
     "app_version": "1.0.0",
-    "usage": {}
+    "usage": {},
+    "learned": {
+      "targets_eur_pp": {
+        "city break": 150,
+        "soare": 400,
+        "exotic": 800
+      },
+      "points": 9
+    }
   }
 }

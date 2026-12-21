@@ -13,8 +13,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install -r requirements.txt
       - id: chk
@@ -24,4 +24,6 @@ jobs:
       - if: steps.chk.outputs.notice != ''
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue create --title "Modele Claude: actualizare posibilă" --body "${{ steps.chk.outputs.notice }}"
+          NOTICE: ${{ steps.chk.outputs.notice }}
+        run: |
+          gh issue create --title "Modele Claude: actualizare posibilă" --body "$NOTICE"

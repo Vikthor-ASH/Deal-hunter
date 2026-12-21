@@ -40,7 +40,9 @@ def call_claude(cfg, model, prompt):
     tools = [{"type": cfg["web_search_tool"], "name": "web_search", "max_uses": cfg["max_searches"]}]
     messages = [{"role": "user", "content": prompt}]
     for _ in range(8):  # web search poate întoarce pause_turn: continuăm conversația
-        resp = client.messages.create(model=model, max_tokens=cfg["max_tokens"], tools=tools, messages=messages)
+        # streaming e obligatoriu pentru cereri lungi (max_tokens mare + căutări web)
+        with client.messages.stream(model=model, max_tokens=cfg["max_tokens"], tools=tools, messages=messages) as stream:
+            resp = stream.get_final_message()
         if resp.stop_reason == "pause_turn":
             messages.append({"role": "assistant", "content": resp.content})
             continue

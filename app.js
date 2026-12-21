@@ -7,7 +7,7 @@ const repo = (() => {
 })();
 const $ = s => document.querySelector(s);
 const CATS = ["toate", "🔥", "sărbători", "soare", "exotic", "city break"];
-const state = { data: null, cat: "toate", sort: "price", onlyClj: false, cur: "eur" };
+const state = { current: "latest", reports: [], data: null, cat: "toate", sort: "price", onlyClj: false, cur: "eur" };
 try { Object.assign(state, JSON.parse(localStorage.getItem("vo-prefs") || "{}")); } catch {}
 const save = () => { try { localStorage.setItem("vo-prefs", JSON.stringify({ sort: state.sort, onlyClj: state.onlyClj, cur: state.cur })); } catch {} };
 
@@ -26,7 +26,14 @@ async function load(name = "latest") {
   const r = await fetch(url, { cache: "no-cache" });
   if (!r.ok) throw new Error(r.status);
   state.data = await r.json();
-  $("#xlsx").href = name === "latest" ? "data/xlsx/latest.xlsx" : `data/xlsx/Oferte ${name}.xlsx`;
+  state.current = name;
+  const x = name === "latest" ? "data/xlsx/latest.xlsx" : `data/xlsx/Oferte ${name}.xlsx`;
+  $("#xlsx").href = x; $("#xlsxTop").href = x;
+  $("#history").value = name;
+  const v = $("#viewing");
+  v.hidden = name === "latest";
+  v.innerHTML = `Vezi raportul din <b>${esc(label(name))}</b> · <a href="#" id="backLatest">înapoi la cel mai recent</a>`;
+  renderReports();
   render();
 }
 
@@ -108,12 +115,42 @@ function card(o) {
     </div></details>`;
 }
 
+const label = s => s === "latest" ? "cel mai recent" : s.replace(/-dimineata$/, " · dimineață").replace(/-seara$/, " · seară");
+
 async function loadHistory() {
   try {
     const list = await (await fetch("data/index.json", { cache: "no-cache" })).json();
+    state.reports = list;
     $("#history").innerHTML = `<option value="latest">Cel mai recent</option>` +
-      list.map(s => `<option value="${esc(s)}">${esc(s.replace(/-dimineata$/, " · dimineață").replace(/-seara$/, " · seară"))}</option>`).join("");
+      list.map(s => `<option value="${esc(s)}">${esc(label(s))}</option>`).join("");
+    $("#history").value = state.current;
   } catch {}
+  renderReports();
+}
+
+function renderReports() {
+  const el = $("#reports");
+  if (!state.reports.length) { el.innerHTML = `<p class="muted">Niciun raport încă.</p>`; return; }
+  el.innerHTML = [`<button class="chip" data-r="latest" aria-selected="${state.current === "latest"}">Cel mai recent</button>`,
+    ...state.reports.map(s => `<button class="chip" data-r="${esc(s)}" aria-selected="${state.current === s}">${esc(label(s))}</button>`)].join("");
+}
+
+const STATUS = { success: "✅ reușită", failure: "❌ eșuată", cancelled: "⏹ anulată", skipped: "⏭ sărită", timed_out: "⌛ expirată" };
+async function loadRuns() {
+  const box = $("#runList");
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/hunt.yml/runs?per_page=10`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error(r.status);
+    const runs = (await r.json()).workflow_runs || [];
+    box.innerHTML = runs.length ? `<ul>${runs.map(x => {
+      const st = x.status === "completed" ? (STATUS[x.conclusion] || x.conclusion) : "⏳ în curs";
+      const ev = x.event === "schedule" ? "programată" : x.event === "workflow_dispatch" ? "manuală" : x.event;
+      const t = new Date(x.run_started_at || x.created_at).toLocaleString("ro-RO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      return `<li><a href="${esc(x.html_url)}" target="_blank" rel="noopener">${esc(t)}</a> · ${esc(st)} <span class="muted">(${esc(ev)})</span></li>`;
+    }).join("")}</ul>` : `<p class="muted">Nicio rulare încă. Apasă „Rulează acum”.</p>`;
+  } catch {
+    box.innerHTML = `<p class="muted">Nu am putut citi rulările de pe GitHub. Le vezi cu butonul de mai jos.</p>`;
+  }
 }
 
 $("#chips").addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (c) { state.cat = c.dataset.c; render(); } });
@@ -122,10 +159,15 @@ $("#fromCluj").onchange = e => { state.onlyClj = e.target.checked; save(); rende
 $("#cur").onchange = e => { state.cur = e.target.value; save(); render(); };
 $("#menuBtn").onclick = () => $("#menu").showModal();
 $("#history").onchange = e => load(e.target.value).catch(() => alert("Raportul nu s-a putut încărca."));
-$("#runNow").href = `https://github.com/${repo}/actions/workflows/hunt.yml`;
+const runUrl = `https://github.com/${repo}/actions/workflows/hunt.yml`;
+for (const id of ["#runNow", "#runNowTop", "#runNowBottom"]) $(id).href = runUrl;
+$("#allRuns").href = runUrl;
+$("#reports").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) load(b.dataset.r).then(() => scrollTo({ top: 0, behavior: "smooth" })).catch(() => alert("Raportul nu s-a putut încărca.")); });
+$("#viewing").addEventListener("click", e => { if (e.target.id === "backLatest") { e.preventDefault(); load("latest"); } });
 $("#repo").href = `https://github.com/${repo}`;
 fetch("VERSION").then(r => r.text()).then(v => $("#ver").textContent = `Aplicație v${v.trim()} · ${repo}`).catch(() => {});
 
 load().catch(() => { $("#list").innerHTML = `<div class="empty">Nu am putut încărca ofertele. Verifică conexiunea.</div>`; });
 loadHistory();
+loadRuns();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");

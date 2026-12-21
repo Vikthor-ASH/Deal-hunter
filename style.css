@@ -60,3 +60,11 @@ dialog label{display:grid;gap:4px;font-size:14px}
 dialog h2{margin-top:0}
 .foot{text-align:center;color:var(--muted);font-size:12px;padding:0 16px 24px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.viewing{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 12px}
+.viewing a{color:inherit;font-weight:600}
+.reports{display:flex;gap:6px;flex-wrap:wrap}
+.runs ul{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+.mt{margin-top:16px!important}
+#runs{scroll-margin-top:72px}

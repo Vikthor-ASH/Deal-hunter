@@ -20,6 +20,12 @@
 </header>
 
 <main>
+  <nav class="actions">
+    <a id="runNowTop" class="btn" target="_blank" rel="noopener">▶︎ Rulează acum</a>
+    <a href="#runs" class="btn ghost">🕘 Istoric și rulări</a>
+    <a id="xlsxTop" class="btn ghost" href="data/xlsx/latest.xlsx">⬇︎ Excel</a>
+  </nav>
+  <p id="viewing" class="viewing" hidden></p>
   <section id="hero" class="hero" hidden></section>
   <section id="alerts" class="alerts" hidden></section>
 
@@ -40,6 +46,18 @@
 
   <section id="hack" class="panel" hidden></section>
   <section id="notes" class="panel" hidden></section>
+
+  <section id="runs" class="panel">
+    <h2>🕘 Rapoarte</h2>
+    <p class="muted small">Atinge un raport ca să-l deschizi.</p>
+    <div id="reports" class="reports"></div>
+    <h2 class="mt">⚙︎ Ultimele rulări</h2>
+    <div id="runList" class="runs"><p class="muted">Se încarcă…</p></div>
+    <div class="links">
+      <a id="runNowBottom" class="btn" target="_blank" rel="noopener">▶︎ Rulează acum</a>
+      <a id="allRuns" class="btn ghost" target="_blank" rel="noopener">Toate rulările pe GitHub</a>
+    </div>
+  </section>
 </main>
 
 <dialog id="menu">

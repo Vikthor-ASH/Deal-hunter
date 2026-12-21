@@ -1,5 +1,7 @@
 # ✈️ Vânătorul de oferte
 
+**📱 Aplicația:** https://vikthor-ash.github.io/Deal-hunter/ · **⚙︎ Rulări și program:** https://vikthor-ash.github.io/Deal-hunter/runs.html
+
 Aplicație de telefon (PWA) care arată cele mai ieftine vacanțe **zbor + cazare** din Cluj, pentru 2 persoane, în stilul Bertei. Rulează de două ori pe zi, singură, în GitHub Actions, cu Claude + căutare web. Merge pe orice dispozitiv: telefon, tabletă, laptop.
 
 ```
@@ -30,7 +32,7 @@ GitHub Pages  →  index.html (PWA, instalabilă pe ecranul telefonului)
 - `agent/prompt.md`: instrucțiunile vânătorului (metoda Berta, onestitate).
 - `agent/config.json`: oraș/aeroport de plecare, ținte de preț, sărbători, câte oferte, câte căutări web.
 - `agent/schema.json`: forma datelor pe care le citește aplicația.
-- Ora rulării: `cron` în `.github/workflows/hunt.yml` (este în UTC).
+- Ora rulării: din aplicație, pagina **Rulări și program** (sau `cron` în `.github/workflows/hunt.yml`, în UTC).
 
 ## Cost
 

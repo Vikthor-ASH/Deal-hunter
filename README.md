@@ -2,12 +2,18 @@
 
 **📱 Aplicația:** https://vikthor-ash.github.io/Deal-hunter/ · **⚙︎ Rulări și program:** https://vikthor-ash.github.io/Deal-hunter/runs.html
 
-Aplicație de telefon (PWA) care arată cele mai ieftine vacanțe **zbor + cazare** din Cluj, pentru 2 persoane, în stilul Bertei. Rulează de două ori pe zi, singură, în GitHub Actions, cu Claude + căutare web. Merge pe orice dispozitiv: telefon, tabletă, laptop.
+Aplicație de telefon (PWA) care caută singură, de două ori pe zi, cele mai ieftine vacanțe **zbor + cazare** din Cluj pentru 2 persoane: city break, soare, exotic și escapade de sărbători. Ofertele apar sortate după preț, cu linkuri directe de rezervare, costuri ascunse și un Excel pentru fiecare raport.
+
+**Ce poți face din aplicație**
+- vezi ofertele curente, filtrate pe categorii, plecare din Cluj, lei/euro;
+- deschizi orice raport mai vechi din istoric și descarci Excel-ul lui;
+- pornești o vânătoare acum, alegi orele la care rulează automat sau o oprești (pagina *Rulări și program*);
+- o instalezi pe ecranul telefonului ca pe o aplicație obișnuită.
 
 ```
-GitHub Actions (08:00 / 20:00)  →  agent/hunt.py  →  Claude API + web search
+GitHub Actions (program ales în aplicație)  →  agent/hunt.py
             ↓ scrie data/latest.json, istoric, Excel
-GitHub Pages  →  index.html (PWA, instalabilă pe ecranul telefonului)
+GitHub Pages  →  index.html + runs.html (PWA, instalabilă)
 ```
 
 ## Instalare (o singură dată, ~10 minute)

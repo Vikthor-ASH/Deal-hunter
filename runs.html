@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rulări · Vânătorul de oferte</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><a href="./" class="back" aria-label="Înapoi la oferte">←</a><h1>Rulări și program</h1></div>
+  <button id="refresh" class="icon-btn" aria-label="Reîncarcă">⟳</button>
+</header>
+
+<main>
+  <section id="tokenBox" class="panel">
+    <h2>🔑 Acces GitHub</h2>
+    <div id="tokenOff">
+      <p class="small">Ca să pornești rulări și să schimbi programul de aici, aplicația are nevoie de un token GitHub. Lista de rulări merge și fără.</p>
+      <details class="small">
+        <summary><b>Cum fac tokenul (2 minute)</b></summary>
+        <ol>
+          <li>Deschide <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → Fine-grained token nou</a>.</li>
+          <li>Nume: <code>deal-hunter-app</code>. Expirare: cât vrei.</li>
+          <li><b>Repository access</b> → <i>Only select repositories</i> → <code>Deal-hunter</code>.</li>
+          <li><b>Permissions → Repository</b>: <i>Actions</i> = Read and write, <i>Contents</i> = Read and write, <i>Workflows</i> = Read and write.</li>
+          <li><b>Generate token</b>, copiază-l și lipește-l mai jos.</li>
+        </ol>
+      </details>
+      <div class="row mt8">
+        <input id="tokenIn" type="password" autocomplete="off" placeholder="github_pat_…" aria-label="Token GitHub">
+        <button id="tokenSave" class="btn">Salvează</button>
+      </div>
+      <p class="muted small">Tokenul rămâne doar pe acest dispozitiv (în browser) și pleacă doar spre api.github.com.</p>
+    </div>
+    <div id="tokenOn" hidden>
+      <p class="small">✅ Conectat ca <b id="who">…</b>. <button id="tokenDel" class="linkbtn">Șterge tokenul de pe dispozitiv</button></p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>▶︎ Rulează acum</h2>
+    <div class="row">
+      <select id="model" aria-label="Model">
+        <option value="">Modelul implicit</option>
+        <option>claude-sonnet-5-5</option>
+        <option>claude-opus-5-5</option>
+        <option>claude-haiku-5-5</option>
+      </select>
+      <button id="runBtn" class="btn">▶︎ Pornește vânătoarea</button>
+    </div>
+    <p id="runMsg" class="muted small"></p>
+  </section>
+
+  <section class="panel">
+    <h2>🗓 Programul automat</h2>
+    <label class="toggle"><input type="checkbox" id="enabled"> Rulează automat</label>
+    <p class="small mt8">Ore (ora României):</p>
+    <div id="times" class="reports"></div>
+    <div class="row mt8">
+      <input id="newTime" type="time" value="12:47" aria-label="Oră nouă">
+      <button id="addTime" class="btn ghost">+ Adaugă oră</button>
+      <button id="saveSched" class="btn">Salvează programul</button>
+    </div>
+    <p id="schedMsg" class="muted small"></p>
+    <p class="muted small">GitHub poate întârzia rulările programate cu 5–30 de minute. Orele se salvează în UTC, deci la trecerea la ora de vară rulările vin cu o oră mai târziu; salvează din nou programul după schimbarea orei.</p>
+  </section>
+
+  <section class="panel">
+    <h2>⚙︎ Rulări</h2>
+    <div id="runList" class="runs"><p class="muted">Se încarcă…</p></div>
+  </section>
+
+  <section class="panel">
+    <h2>🕘 Istoric rapoarte</h2>
+    <div id="reports" class="reports"><p class="muted">Se încarcă…</p></div>
+  </section>
+</main>
+<footer class="foot"><a href="./">← Înapoi la oferte</a></footer>
+<script src="runs.js" type="module"></script>
+</body>
+</html>

@@ -161,13 +161,13 @@ $("#menuBtn").onclick = () => $("#menu").showModal();
 $("#history").onchange = e => load(e.target.value).catch(() => alert("Raportul nu s-a putut încărca."));
 const runUrl = `https://github.com/${repo}/actions/workflows/hunt.yml`;
 for (const id of ["#runNow", "#runNowTop", "#runNowBottom"]) $(id).href = runUrl;
-$("#allRuns").href = runUrl;
 $("#reports").addEventListener("click", e => { const b = e.target.closest("[data-r]"); if (b) load(b.dataset.r).then(() => scrollTo({ top: 0, behavior: "smooth" })).catch(() => alert("Raportul nu s-a putut încărca.")); });
 $("#viewing").addEventListener("click", e => { if (e.target.id === "backLatest") { e.preventDefault(); load("latest"); } });
 $("#repo").href = `https://github.com/${repo}`;
 fetch("VERSION").then(r => r.text()).then(v => $("#ver").textContent = `Aplicație v${v.trim()} · ${repo}`).catch(() => {});
 
-load().catch(() => { $("#list").innerHTML = `<div class="empty">Nu am putut încărca ofertele. Verifică conexiunea.</div>`; });
+const startReport = new URLSearchParams(location.search).get("r") || "latest";
+load(startReport).catch(() => { $("#list").innerHTML = `<div class="empty">Nu am putut încărca ofertele. Verifică conexiunea.</div>`; });
 loadHistory();
 loadRuns();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
